@@ -8,12 +8,17 @@ CORS(app)  # Enable CORS for local and production frontend requests
 
 # Resident Evil franchise titles and their public Steam App IDs
 RE_TITLES = {
+    "Resident Evil": 304240,
+    "Resident Evil 0": 339340,
     "Resident Evil 2 (Remake)": 883710,
     "Resident Evil 3 (Remake)": 952060,
     "Resident Evil 4 (Remake)": 2050650,
-    "Resident Evil Village": 1196590,
-    "Resident Evil 7 Biohazard": 418370,
     "Resident Evil 5": 21690,
+    "Resident Evil 6": 221040,
+    "Resident Evil 7 Biohazard": 418370,
+    "Resident Evil Village": 1196590,
+    "Resident Evil Requiem": 3764200,
+
 }
 
 @app.route("/")
