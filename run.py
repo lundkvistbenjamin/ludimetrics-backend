@@ -25,13 +25,13 @@ RE_TITLES = {
 def read_root():
     return jsonify({
         "status": "SECURE",
-        "message": "Umbrella Corporation Global Incident Telemetry Online"
+        "message": "Umbrella Corporation Global Player Telemetry Online"
     })
 
-@app.route("/api/incident-stats", methods=["GET"])
+@app.route("/api/player-stats", methods=["GET"])
 def get_incident_stats():
     live_data = []
-    total_active_agents = 0
+    total_active_players = 0
 
     for title, app_id in RE_TITLES.items():
         url = f"https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid={app_id}"
@@ -44,7 +44,7 @@ def get_incident_stats():
         except Exception:
             player_count = 0
 
-        total_active_agents += player_count
+        total_active_players += player_count
         live_data.append({
             "title": title,
             "appid": app_id,
@@ -52,8 +52,8 @@ def get_incident_stats():
         })
 
     return jsonify({
-        "global_status": "CONTAINED" if total_active_agents < 50000 else "SURGE DETECTED",
-        "total_active_agents": total_active_agents,
+        "global_status": "CONTAINED" if total_active_players < 50000 else "SURGE DETECTED",
+        "total_active_players": total_active_players,
         "sectors": live_data
     })
 

@@ -1,0 +1,25 @@
+name: Log Steam Telemetry to Supabase
+
+on:
+  schedule:
+    # Runs automatically every 6 hours
+    #- cron: '0 */6 * * *'
+  #workflow_dispatch: # Allows manual trigger from the GitHub Actions tab
+
+jobs:
+  log-data:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Run Ingestion Script
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: python3 ingest.py
