@@ -1,10 +1,10 @@
-name: Log Steam Telemetry to Supabase
+name: Collect Monster Hunter Steam Telemetry
 
 on:
   schedule:
     # Runs automatically every 6 hours
     #- cron: '0 */6 * * *'
-  #workflow_dispatch: # Allows manual trigger from the GitHub Actions tab
+  workflow_dispatch:
 
 jobs:
   log-data:
