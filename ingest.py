@@ -1,66 +1,52 @@
-import os
-import urllib.request
-import json
-from datetime import datetime, timezone
 
-# Read Supabase configuration from environment variables injected by GitHub Actions
-SUPABASE_URL = os.environ.get("SUPABASE_URL")
-SUPABASE_KEY = os.environ.get("SUPABASE_KEY")
+import logging
+from pathlib import Path
 
-RE_TITLES = {
-    "Resident Evil": 304240,
-    "Resident Evil 0": 339340,
-    "Resident Evil 2 (Remake)": 883710,
-    "Resident Evil 3 (Remake)": 952060,
-    "Resident Evil 4 (Remake)": 2050650,
-    "Resident Evil 5": 21690,
-    "Resident Evil 6": 221040,
-    "Resident Evil 7 Biohazard": 418370,
-    "Resident Evil Village": 1196590,
-    "Resident Evil Requiem": 3764200,
-}
+from dotenv import load_dotenv
 
-def fetch_and_store():
-    if not SUPABASE_URL or not SUPABASE_KEY:
-        raise ValueError("Supabase credentials missing from environment variables.")
+load_dotenv(Path(__file__).resolve().parent / ".env")
 
-    timestamp = datetime.now(timezone.utc).isoformat()
-    payload = []
+from app.services.steam import collect_player_counts
+from app.services.telemetry import insert_player_count_snapshots
 
-    for title, app_id in RE_TITLES.items():
-        url = f"https://api.steampowered.com/ISteamUserStats/GetNumberOfCurrentPlayers/v1/?appid={app_id}"
-        player_count = 0
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s",
+)
+
+logger = logging.getLogger(__name__)
+
+
+def main():
+    logger.info("Starting Monster Hunter player-count collection")
+
+    records, errors = collect_player_counts()
+
+    for error in errors:
+        logger.error(
+            "Failed to collect %s (App ID %s): %s",
+            error["game_name"],
+            error["app_id"],
+            error["error"],
+        )
+
+    if records:
         try:
-            req = urllib.request.Request(url, headers={'User-Agent': 'UmbrellaTracker/1.0'})
-            with urllib.request.urlopen(req, timeout=5) as response:
-                data = json.loads(response.read().decode())
-                player_count = data.get("response", {}).get("player_count", 0)
+            saved_count = insert_player_count_snapshots(records)
+            logger.info("Saved %s player-count snapshots", saved_count)
         except Exception:
-            player_count = 0
+            logger.exception("Failed to save telemetry to Supabase")
+            raise
+    else:
+        logger.error("No player-count records were collected")
 
-        payload.append({
-            "recorded_at": timestamp,
-            "title": title,
-            "appid": app_id,
-            "active_players": player_count
-        })
+    if errors:
+        raise RuntimeError(
+            f"Collection completed with {len(errors)} game error(s)"
+        )
 
-    # Post data to Supabase PostgREST endpoint
-    endpoint = f"{SUPABASE_URL}/rest/v1/incident_logs"
-    data_bytes = json.dumps(payload).encode("utf-8")
-    
-    req = urllib.request.Request(endpoint, data=data_bytes, method="POST")
-    req.add_header("apikey", SUPABASE_KEY)
-    req.add_header("Authorization", f"Bearer {SUPABASE_KEY}")
-    req.add_header("Content-Type", "application/json")
-    req.add_header("Prefer", "return=minimal")
+    logger.info("Player-count collection completed successfully")
 
-    try:
-        with urllib.request.urlopen(req, timeout=10) as response:
-            print(f"Successfully logged telemetry data at {timestamp}. Status: {response.status}")
-    except Exception as e:
-        print(f"Failed to push telemetry to Supabase: {e}")
-        exit(1)
 
 if __name__ == "__main__":
-    fetch_and_store()
+    main()
