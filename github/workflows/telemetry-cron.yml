@@ -2,13 +2,13 @@ name: Collect Monster Hunter Steam Telemetry
 
 on:
   schedule:
-    # Runs automatically every 6 hours
-    #- cron: '0 */6 * * *'
+    - cron: '0 */6 * * *'
   workflow_dispatch:
 
 jobs:
-  log-data:
+  collect-telemetry:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
@@ -18,8 +18,11 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Run Ingestion Script
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+
+      - name: Collect Player Counts
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
-        run: python3 ingest.py
+        run: python ingest.py
