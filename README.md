@@ -1,6 +1,6 @@
-# LudiMetric
+# LudiMetrics
 
-LudiMetric is a Steam player-count analytics dashboard that tracks the current top games and builds a rolling 30-day history of player activity.
+LudiMetrics is a Steam player-count analytics dashboard that tracks the current top games and builds a rolling 30-day history of player activity.
 
 ## Planned features
 
@@ -25,4 +25,4 @@ Raw player-count snapshots are intended to be retained for 30 days. A scheduled 
 
 ## Development status
 
-LudiMetric is under development. Features will be documented as they are implemented and tested.
+LudiMetrics is under development. Features will be documented as they are implemented and tested.
