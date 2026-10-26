@@ -1,4 +1,5 @@
-name: Collect Monster Hunter Steam Telemetry
+
+name: Collect Steam Top 100 Telemetry
 
 on:
   schedule:
@@ -21,7 +22,7 @@ jobs:
       - name: Install Dependencies
         run: pip install -r requirements.txt
 
-      - name: Collect Player Counts
+      - name: Collect Steam Top 100 Player Counts
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
