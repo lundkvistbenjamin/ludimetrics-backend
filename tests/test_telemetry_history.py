@@ -19,15 +19,19 @@ class PlayerCountHistoryServiceTests(unittest.TestCase):
     ):
         newest_first = [
             {
-                "app_id": 2246340,
-                "game_name": "Monster Hunter Wilds",
+                "app_id": 730,
+                "game_name": "Counter-Strike 2",
                 "player_count": 1200,
+                "rank": 1,
+                "peak_player_count": 5000,
                 "recorded_at": "2026-10-12T18:00:00+00:00",
             },
             {
-                "app_id": 2246340,
-                "game_name": "Monster Hunter Wilds",
+                "app_id": 730,
+                "game_name": "Counter-Strike 2",
                 "player_count": 1000,
+                "rank": 1,
+                "peak_player_count": 5000,
                 "recorded_at": "2026-10-12T12:00:00+00:00",
             },
         ]
@@ -37,7 +41,7 @@ class PlayerCountHistoryServiceTests(unittest.TestCase):
         mock_response.raise_for_status.return_value = None
         mock_get.return_value = mock_response
 
-        history = get_player_count_history(2246340, limit=2)
+        history = get_player_count_history(730, limit=2)
 
         self.assertEqual(
             [record["player_count"] for record in history],
@@ -51,12 +55,15 @@ class PlayerCountHistoryServiceTests(unittest.TestCase):
             args[0],
             "https://example.supabase.co/rest/v1/player_count_snapshots",
         )
-        self.assertEqual(kwargs["params"]["app_id"], "eq.2246340")
+        self.assertEqual(kwargs["headers"]["apikey"], "test-key")
+        self.assertEqual(kwargs["params"]["app_id"], "eq.730")
         self.assertEqual(
             kwargs["params"]["order"],
             "recorded_at.desc",
         )
         self.assertEqual(kwargs["params"]["limit"], 2)
+        self.assertIn("recorded_at", kwargs["params"]["select"])
+        self.assertIn("gte.", kwargs["params"]["recorded_at"])
         self.assertEqual(kwargs["timeout"], 15)
 
     @patch.dict(
@@ -73,7 +80,7 @@ class PlayerCountHistoryServiceTests(unittest.TestCase):
         mock_response.raise_for_status.return_value = None
         mock_get.return_value = mock_response
 
-        history = get_player_count_history(2246340)
+        history = get_player_count_history(730)
 
         self.assertEqual(history, [])
 
@@ -94,12 +101,12 @@ class PlayerCountHistoryServiceTests(unittest.TestCase):
         mock_get.return_value = mock_response
 
         with self.assertRaises(ValueError):
-            get_player_count_history(2246340)
+            get_player_count_history(730)
 
     @patch.dict(os.environ, {}, clear=True)
     def test_missing_configuration_raises_runtime_error(self):
         with self.assertRaises(RuntimeError):
-            get_player_count_history(2246340)
+            get_player_count_history(730)
 
 
 if __name__ == "__main__":

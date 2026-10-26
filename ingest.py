@@ -1,4 +1,3 @@
-
 import logging
 from pathlib import Path
 
@@ -9,43 +8,33 @@ load_dotenv(Path(__file__).resolve().parent / ".env")
 from app.services.steam import collect_player_counts
 from app.services.telemetry import insert_player_count_snapshots
 
+
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s %(levelname)s %(message)s",
 )
-
 logger = logging.getLogger(__name__)
 
 
 def main():
-    logger.info("Starting Monster Hunter player-count collection")
+    logger.info("Starting Steam Top 100 player-count collection")
 
     records, errors = collect_player_counts()
 
     for error in errors:
         logger.error(
             "Failed to collect %s (App ID %s): %s",
-            error["game_name"],
-            error["app_id"],
-            error["error"],
+            error.get("game_name", "Unknown game"),
+            error.get("app_id", "unknown"),
+            error.get("error", "Unknown error"),
         )
 
-    if records:
-        try:
-            saved_count = insert_player_count_snapshots(records)
-            logger.info("Saved %s player-count snapshots", saved_count)
-        except Exception:
-            logger.exception("Failed to save telemetry to Supabase")
-            raise
-    else:
-        logger.error("No player-count records were collected")
+    if not records:
+        raise RuntimeError("No player-count records were collected")
 
-    if errors:
-        raise RuntimeError(
-            f"Collection completed with {len(errors)} game error(s)"
-        )
+    inserted = insert_player_count_snapshots(records)
 
-    logger.info("Player-count collection completed successfully")
+    logger.info("Saved %s Steam Top 100 snapshots", inserted)
 
 
 if __name__ == "__main__":
