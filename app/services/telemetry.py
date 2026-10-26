@@ -1,4 +1,3 @@
-
 import os
 
 import requests
@@ -35,7 +34,7 @@ def insert_player_count_snapshots(records):
 
 
 def get_player_count_history(app_id, limit=100):
-    """Return historical player-count snapshots for one game."""
+    """Return the most recent snapshots in chronological order."""
     supabase_url = os.environ.get("SUPABASE_URL", "").rstrip("/")
     supabase_key = os.environ.get("SUPABASE_KEY", "")
 
@@ -52,7 +51,7 @@ def get_player_count_history(app_id, limit=100):
         params={
             "select": "app_id,game_name,player_count,recorded_at",
             "app_id": f"eq.{app_id}",
-            "order": "recorded_at.asc",
+            "order": "recorded_at.desc",
             "limit": limit,
         },
         timeout=15,
@@ -60,7 +59,9 @@ def get_player_count_history(app_id, limit=100):
     response.raise_for_status()
 
     data = response.json()
+
     if not isinstance(data, list):
         raise ValueError("Unexpected Supabase history response")
 
-    return data
+    # Select the latest records first, then return them oldest-to-newest.
+    return list(reversed(data))
