@@ -8,5 +8,5 @@ health_bp = Blueprint("health", __name__)
 def health_check():
     return jsonify({
         "status": "OK",
-        "message": "Hunter Metrics API is online"
+        "message": "Ludimetrics API is online"
     })
