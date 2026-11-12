@@ -1,8 +1,12 @@
+
 import requests
+
 from flask import Blueprint, jsonify, request
 
-from app.services.steam import collect_player_counts
-from app.services.telemetry import get_player_count_history
+from app.services.telemetry import (
+    get_latest_player_stats,
+    get_player_count_history,
+)
 
 
 players_bp = Blueprint("players", __name__)
@@ -11,12 +15,12 @@ players_bp = Blueprint("players", __name__)
 @players_bp.route("/api/player-stats", methods=["GET"])
 def get_player_stats():
     try:
-        records, errors = collect_player_counts()
+        records = get_latest_player_stats()
     except (requests.RequestException, RuntimeError, ValueError):
         return jsonify(
             {
                 "status": "ERROR",
-                "message": "Unable to retrieve the Steam Top 100 chart",
+                "message": "Unable to retrieve the latest player-count snapshot",
                 "total_active_players": 0,
                 "games": [],
             }
@@ -26,15 +30,15 @@ def get_player_stats():
         return jsonify(
             {
                 "status": "ERROR",
-                "message": "Steam returned no player-count records",
+                "message": "No player-count snapshots are available",
                 "total_active_players": 0,
                 "games": [],
             }
-        ), 502
+        ), 404
 
     return jsonify(
         {
-            "status": "PARTIAL" if errors else "OK",
+            "status": "OK",
             "total_active_players": sum(
                 record["player_count"] for record in records
             ),
