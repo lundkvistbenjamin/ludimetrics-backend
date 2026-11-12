@@ -1,7 +1,7 @@
 
 import requests
 
-from flask import Blueprint, current_app, jsonify, request
+from flask import Blueprint, jsonify, request
 
 from app.services.telemetry import (
     get_latest_player_stats,
@@ -17,9 +17,6 @@ def get_player_stats():
     try:
         records = get_latest_player_stats()
     except (requests.RequestException, RuntimeError, ValueError):
-        current_app.logger.exception(
-            "Failed to retrieve the latest player-count snapshot"
-        )
         return jsonify(
             {
                 "status": "ERROR",
@@ -103,9 +100,6 @@ def get_player_stats_history():
     try:
         history = get_player_count_history(app_id, limit)
     except (requests.RequestException, RuntimeError, ValueError):
-        current_app.logger.exception(
-            "Failed to retrieve player-count history from Supabase"
-        )
         return jsonify(
             {
                 "status": "ERROR",
