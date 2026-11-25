@@ -1,6 +1,6 @@
 # Ludimetrics Backend
 
-**Live API:** https://ludimetrics-frontend.vercel.app
+**Live API:** https://ludimetrics.vercel.app
 
 **Frontend Repository:** https://github.com/lundkvistbenjamin/ludimetrics-frontend
 
